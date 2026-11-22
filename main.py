@@ -7,7 +7,7 @@ app = FastAPI()
 @app.get("/")
 def read_root():
     return {
-        "message": "Welcome to FastAPI application!"
+        "message": "My service is running!"
     }
 
 
@@ -57,22 +57,157 @@ class Student(BaseModel):
     gender: str
     fav: str | None = None  # Optional field
 
-@app.post("/student/")
+@app.post("/student/add")
 async def create_student(student: Student):
+    """
+    TODO: Insert the student data into database.
+    :param student:
+    :return:
+    """
     print(student)
     return {
         "message": "Student created successfully!",
         "data": student
     }
 
+@app.post("/student/update")
+async def update_student(student: Student):
+    """
+    TODO: update the student data by id.
+    :param student:
+    :return:
+    """
+    print(student)
+
+    return {
+        "message": "Student update successfully!",
+        "data": student
+    }
 
 
+@app.get("/student/{id}")
+async def get_student(id: int):
+    print("input id: ", id)
+    if id == 1001:
+        return {
+            "message": "ok",
+            "data": {
+                "id":"1001",
+                "name" : "Grace",
+                "age" : 14,
+                "gender": "female",
+                "fav": "singing, dancing"
+            },
+            "any": {
+                "say something" : "everything",
+            }
+        }
+    else:
+        return {
+            "message": "student not found",
+            "data": {}
+        }
 
 
+@app.delete("/student/{id}")
+async def delete_student(id: int):
+    print("input id: ", id)
+    return{
+        "message": "Student deleted successfully",
+        "data": {}
+    }
 
 
+@app.get("/student-list")
+async def get_student_list():
+    """
+    TODO: query by name or age
+    :return:
+    """
+    return {
+        "message": "Student retrieved successfully",
+        "data": [
+            {
+                "id": "1001",
+                "name": "Grace",
+                "age": 14,
+                "gender": "female",
+                "fav": "singing, dancing"
+            },
+            {
+                "id": "1002",
+                "name": "Samuel",
+                "age": 15,
+                "gender": "female",
+                "fav": "singing, dancing"
+            },{
+                "id":"1003",
+                "name" : "Alex",
+                "age" : 14,
+                "gender": "male",
+                "fav": "singing, dancing"
+            }
 
+        ]
+    }
+class Classroom(BaseModel):
+    id: int
+    name: str
 
+@app.post("/class/add")
+async def create_class(classroom: Classroom):
+    return {
+        "message": "class created successfully",
+        "data": classroom
+    }
 
+@app.post("/class/update")
+async def update_class(classroom: Classroom):
+    return {
+        "message": "class update successfully",
+        "data": classroom
+    }
 
+@app.get("/class/{id}")
+async def get_class_list(id: int):
+    if id == 1001:
+        return {
+            "message": "Class retrieved successfully",
+            "data": {
+                "id":"1001",
+                "name" : "chuer1ban",
+            }
+
+        }
+    else:
+        return {
+            "message": "Class not found",
+            "data": {}
+        }
+
+@app.get("/class-list")
+async def get_class_list():
+    return {
+        "message": "Class retrieved successfully",
+        "data": [
+            {
+                "id": "1001",
+                "name" : "chuer1ban",
+            },
+            {
+                "id": "1002",
+                "name" : "chuer2ban",
+            },
+            {
+                "id": "1003",
+                "name" : "chuer3ban",
+            }
+        ]
+    }
+@app.delete("/class/{id}")
+async def delete_class(id: int):
+    return {
+        "message": "Class deleted successfully",
+        "data": {}
+    }
 
