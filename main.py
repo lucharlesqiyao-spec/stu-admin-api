@@ -1,5 +1,15 @@
+from database import Base, engine, get_db
+from contextlib import asynccontextmanager
+from typing import Annotated
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy.orm import Session
+from schemas import StudentCreate, StudentUpdate, StudentResponse
+from models import Student
 from fastapi import FastAPI
 from pydantic import BaseModel
+from sqlalchemy import select
+
+from schemas import StudentResponse
 
 app = FastAPI()
 
@@ -50,106 +60,108 @@ async def create_item(item: Item):
     }
 
 
-class Student(BaseModel):
-    id: int
-    name: str
-    age: int
-    gender: str
-    fav: str | None = None  # Optional field
+# class Student(BaseModel):
+#     id: int
+#     name: str
+#     age: int
+#     gender: str
+#     fav: str | None = None  # Optional field
 
-@app.post("/student/add")
-async def create_student(student: Student):
-    """
-    TODO: Insert the student data into database.
-    :param student:
-    :return:
-    """
-    print(student)
-    return {
-        "message": "Student created successfully!",
-        "data": student
-    }
+# @app.post("/student/add")
+# async def create_student(student: Student):
+#     """
+#     TODO: Insert the student data into database.
+#     :param student:
+#     :return:
+#     """
+#     print(student)
+#     return {
+#         "message": "Student created successfully!",
+#         "data": student
+#     }
+#
+# @app.post("/student/update")
+# async def update_student(student: Student):
+#     """
+#     TODO: update the student data by id.
+#     :param student:
+#     :return:
+#     """
+#     print(student)
+#
+#     return {
+#         "message": "Student update successfully!",
+#         "data": student
+#     }
+#
+#
+# @app.get("/student/{id}")
+# async def get_student(id: int):
+#     print("input id: ", id)
+#     if id == 1001:
+#         return {
+#             "message": "ok",
+#             "data": {
+#                 "id":"1001",
+#                 "name" : "Grace",
+#                 "age" : 14,
+#                 "gender": "female",
+#                 "fav": "singing, dancing"
+#             },
+#             "any": {
+#                 "say something" : "everything",
+#             }
+#         }
+#     else:
+#         return {
+#             "message": "student not found",
+#             "data": {}
+#         }
+#
+#
+# @app.delete("/student/{id}")
+# async def delete_student(id: int):
+#     print("input id: ", id)
+#     return{
+#         "message": "Student deleted successfully",
+#         "data": {}
+#     }
+#
+#
+# @app.get("/student-list")
+# async def get_student_list():
+#     """
+#     TODO: query by name or age
+#     :return:
+#     """
+#     return {
+#         "message": "Student retrieved successfully",
+#         "data": [
+#             {
+#                 "id": "1001",
+#                 "name": "Grace",
+#                 "age": 14,
+#                 "gender": "female",
+#                 "fav": "singing, dancing"
+#             },
+#             {
+#                 "id": "1002",
+#                 "name": "Samuel",
+#                 "age": 15,
+#                 "gender": "female",
+#                 "fav": "singing, dancing"
+#             },{
+#                 "id":"1003",
+#                 "name" : "Alex",
+#                 "age" : 14,
+#                 "gender": "male",
+#                 "fav": "singing, dancing"
+#             }
+#
+#         ]
+#     }
 
-@app.post("/student/update")
-async def update_student(student: Student):
-    """
-    TODO: update the student data by id.
-    :param student:
-    :return:
-    """
-    print(student)
 
-    return {
-        "message": "Student update successfully!",
-        "data": student
-    }
-
-
-@app.get("/student/{id}")
-async def get_student(id: int):
-    print("input id: ", id)
-    if id == 1001:
-        return {
-            "message": "ok",
-            "data": {
-                "id":"1001",
-                "name" : "Grace",
-                "age" : 14,
-                "gender": "female",
-                "fav": "singing, dancing"
-            },
-            "any": {
-                "say something" : "everything",
-            }
-        }
-    else:
-        return {
-            "message": "student not found",
-            "data": {}
-        }
-
-
-@app.delete("/student/{id}")
-async def delete_student(id: int):
-    print("input id: ", id)
-    return{
-        "message": "Student deleted successfully",
-        "data": {}
-    }
-
-
-@app.get("/student-list")
-async def get_student_list():
-    """
-    TODO: query by name or age
-    :return:
-    """
-    return {
-        "message": "Student retrieved successfully",
-        "data": [
-            {
-                "id": "1001",
-                "name": "Grace",
-                "age": 14,
-                "gender": "female",
-                "fav": "singing, dancing"
-            },
-            {
-                "id": "1002",
-                "name": "Samuel",
-                "age": 15,
-                "gender": "female",
-                "fav": "singing, dancing"
-            },{
-                "id":"1003",
-                "name" : "Alex",
-                "age" : 14,
-                "gender": "male",
-                "fav": "singing, dancing"
-            }
-
-        ]
-    }
 class Classroom(BaseModel):
     id: int
     name: str
@@ -211,3 +223,8 @@ async def delete_class(id: int):
         "data": {}
     }
 
+
+DB = Annotated[Session, Depends(get_db)]
+@app.get("/students", response_model=list[StudentResponse])
+def get_students(db: DB):
+    return db.scalars(select(Student)).all()

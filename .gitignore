@@ -221,3 +221,6 @@ __marimo__/
 
 
 .idea
+.env
+.venv/
+__pycache__/
